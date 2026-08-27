@@ -159,9 +159,17 @@ let S, view = 'driver', sent = null;
 
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch(e){ S = {}; }
-  const n = (location.hash || '').replace(/^#n=/, '');
-  if (n && n !== location.hash) {
-    S.wa = decodeURIComponent(n);
+  // The link says which form to open, so a driver never has to choose and a
+  // shop never has to read past something meant for somebody else:
+  //   #driver  → the driver form
+  //   #shop    → the shop form
+  //   #n=…     → still sets the owner number, for when he changes it
+  const raw = (location.hash || '').replace(/^#/, '');
+  if (raw === 'driver' || raw === 'shop') {
+    view = raw;
+    history.replaceState(null, '', location.pathname + location.search);
+  } else if (raw.startsWith('n=')) {
+    S.wa = decodeURIComponent(raw.slice(2));
     save();
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -594,7 +602,7 @@ function owner(){
 
 /* The two messages he sends, with his own link already inside each one. */
 function msgFor(kind){
-  const L = [], link = customerLink();
+  const L = [], link = linkFor(kind);
   L.push('مرحبا 👋');
   L.push('');
   L.push('عم نبلّش خدمة توصيل بمنطقتنا — الشحار الغربي.');
@@ -637,6 +645,10 @@ function setWa(){
 }
 function customerLink(){
   return location.origin + location.pathname + '#n=' + encodeURIComponent(S.wa || '');
+}
+/* The two links he actually sends. Each opens straight on the right form. */
+function linkFor(kind){
+  return location.origin + location.pathname + '#' + kind;
 }
 function copyLink(){
   const s = customerLink(), done = () => toast('انتسخ ✔');
