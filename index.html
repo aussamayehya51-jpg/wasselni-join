@@ -89,6 +89,11 @@ textarea{ min-height:70px; resize:vertical; }
   margin:26px 6px 8px; padding-top:16px; border-top:1px solid var(--line); }
 .credit b{ color:var(--ink); }
 .ltr{ direction:ltr; unicode-bidi:isolate; display:inline-block; }
+/* A phone number is never reversed, so the digits stay left-to-right. But the
+   FIELD is right-aligned like every other field on the form — otherwise the eye
+   travels from an Arabic label on the right to an empty box and finds the
+   number waiting at the far left, which is exactly what confused him. */
+input.num{ direction:ltr; text-align:right; }
 </style>
 </head>
 <body>
@@ -117,13 +122,18 @@ textarea{ min-height:70px; resize:vertical; }
 
 const KEY = 'wasselni.join.v1';
 
+/* His own WhatsApp number, given by him on 2026-08-27, so the plain link works
+   for anybody without him setting anything. The #n= form still overrides it, so
+   he can change his number without waiting for me. */
+const DEFAULT_WA = '71 181 549';
+
 /* ── THE VILLAGES OF الشحار الغربي ──────────────────────────────────────────
    Taken from the union own site — اتحاد بلديات الغرب الأعلى و الشحار
    (uomgac.org). Its live site redirects to itself in a loop, so this came from
    the Internet Archive copy of its own menu: THIRTEEN member villages, in the
    union own words, not mine.
 
-   كبرشمون، عين كسور، عرمون and بعورته are NOT members of that union — but he named كبرشمون
+   قبرشمون، عين كسور، عرمون and بعورته are NOT members of that union — but he named قبرشمون
    himself as where he is starting, and عين كسور was separately confirmed as a
    town of الشحار الغربي. A delivery service is not bound by municipal borders,
    so both are here.
@@ -132,7 +142,7 @@ const KEY = 'wasselni.join.v1';
    away for living somewhere not on this list. */
 const VILLAGES = [
   // the ones he named as his start
-  "كبرشمون", "الرمحلة", "عيناب",
+  "قبرشمون", "رمحلة", "عيناب",
   // the rest of the union — اتحاد بلديات الغرب الأعلى و الشحار
   "بيصور", "سوق الغرب", "شملان", "كفرمتى", "مجدليا", "سرحمول",
   "بمكين", "كيفون", "دفون", "البساتين", "البنية",
@@ -155,6 +165,7 @@ function load(){
     save();
     history.replaceState(null, '', location.pathname + location.search);
   }
+  if (!S.wa) S.wa = DEFAULT_WA;
   S.d = S.d || {}; S.s = S.s || {};
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -251,7 +262,7 @@ function driverForm(){
     <div class="err" id="d_name_e">لازم تكتب اسمك</div>
 
     <label>رقم تلفونك <span class="req">*</span></label>
-    <input id="d_phone" class="ltr" value="${h(d.phone)}" placeholder="76 441 908"
+    <input id="d_phone" class="num" value="${h(d.phone)}" placeholder="76 441 908"
            inputmode="tel" dir="ltr" autocomplete="tel">
     <div class="err" id="d_phone_e">الرقم ناقص — لازم ٧ أرقام ع الأقل</div>
 
@@ -294,7 +305,7 @@ function shopForm(){
     <div class="err" id="s_owner_e">لازم تكتب الاسم</div>
 
     <label>رقم التلفون <span class="req">*</span></label>
-    <input id="s_phone" class="ltr" value="${h(s.phone)}" placeholder="03 123 456"
+    <input id="s_phone" class="num" value="${h(s.phone)}" placeholder="03 123 456"
            inputmode="tel" dir="ltr" autocomplete="tel">
     <div class="err" id="s_phone_e">الرقم ناقص — لازم ٧ أرقام ع الأقل</div>
 
@@ -395,7 +406,7 @@ function owner(){
   <div class="card">
     <h2>١ · رقم الواتساب تبعك</h2>
     <div class="sub">لهون بيوصلوا كل السائقين وكل المحلّات. اكتبو بدون ٩٦١.</div>
-    <input id="o_wa" class="ltr" value="${h(S.wa)}" placeholder="76 441 908" inputmode="tel" dir="ltr">
+    <input id="o_wa" class="num" value="${h(S.wa)}" placeholder="76 441 908" inputmode="tel" dir="ltr">
     <button class="go" style="background:var(--green);color:#fff" onclick="setWa()">خزّن الرقم</button>
   </div>
 
