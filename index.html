@@ -179,6 +179,13 @@ function waNumber(raw){
   if (d.startsWith('961')) return d;
   return '961' + d.replace(/^0+/,'');
 }
+/* A phone number written into TEXT must have no spaces inside it.
+   With spaces, each group of digits is a separate run and the spaces between
+   them follow the surrounding text, so "03 555 123" reads back as "123 555 03"
+   the moment the reader's window runs left-to-right instead of right-to-left.
+   He caught this by reading it. Measured in both directions before fixing. */
+const plainNum = (p) => String(p == null ? '' : p).replace(/\s+/g, '');
+
 const h = (s) => String(s==null?'':s).replace(/[&<>"']/g,
   (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -368,7 +375,7 @@ function message(kind){
     L.push('🛵 سائق جديد — وصّلني');
     L.push('');
     L.push('الاسم: ' + d.name);
-    L.push('التلفون: ' + d.phone);
+    L.push('التلفون: ' + plainNum(d.phone));
     L.push('الضيعة: ' + d.area);
     if (d.ride) L.push('عندو: ' + d.ride);
     if (d.time) L.push('بيقدر يشتغل: ' + d.time);
@@ -378,7 +385,7 @@ function message(kind){
     L.push('');
     L.push('المحل: ' + s.name + (s.kind ? ' (' + s.kind + ')' : ''));
     L.push('صاحبو: ' + s.owner);
-    L.push('التلفون: ' + s.phone);
+    L.push('التلفون: ' + plainNum(s.phone));
     L.push('الضيعة: ' + s.area);
     if (s.where) L.push('العنوان: ' + s.where);
     if (s.hours) L.push('الدوام: ' + s.hours);
@@ -496,7 +503,7 @@ function listCard(kind){
             <div style="font-weight:800;font-size:15.5px">${h(r.name)}</div>
             <div style="font-size:13px;color:var(--dim);margin-top:2px">${h(r.area)}${r.extra ? ' · ' + h(r.extra) : ''}</div>
             ${r.note ? `<div style="font-size:12.5px;color:var(--dim);margin-top:3px">${h(r.note)}</div>` : ''}
-            <div class="ltr" style="font-size:14px;font-weight:700;margin-top:5px">${h(r.phone)}</div>
+            <div class="ltr" style="font-size:14px;font-weight:700;margin-top:5px">${h(plainNum(r.phone))}</div>
           </div>
           <button onclick="dropRow(${i})" style="background:var(--card);border:1px solid var(--line);
             color:var(--clay);border-radius:10px;width:38px;height:38px;font-size:15px;
@@ -518,7 +525,7 @@ function exportList(){
     const rows = all.filter((r) => r.kind === kind);
     if (!rows.length) continue;
     L.push((kind === 'driver' ? '🛵 السائقين — ' : '🏪 المحلّات — ') + rows.length);
-    for (const r of rows) L.push('• ' + r.name + ' · ' + r.area + ' · ' + r.phone);
+    for (const r of rows) L.push('• ' + plainNum(r.phone) + ' · ' + r.name + ' · ' + r.area);
     L.push('');
   }
   const t = L.join('\n');
