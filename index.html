@@ -155,7 +155,7 @@ const SHOP_KINDS = ['مطعم', 'سناك', 'فرن', 'محمصة', 'سوبرم�
 const RIDES = ['موتور', 'سيارة', 'ما عندي بعد'];
 const TIMES = ['الصبح', 'بعد الضهر', 'المسا', 'كل الوقت'];
 
-let S, view = 'driver';
+let S, view = 'driver', sent = null;
 
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch(e){ S = {}; }
@@ -233,7 +233,7 @@ function draw(){
       <span class="e">🏪</span>عندي محل</button>
   </div>`;
 
-  out += view === 'driver' ? driverForm() : shopForm();
+  out += sent ? sentScreen() : (view === 'driver' ? driverForm() : shopForm());
 
   if (!ready) out += `
     <div class="note warn"><b>هالصفحة لسا ما تجهّزت.</b>
@@ -391,9 +391,141 @@ function send(kind){
   grab(); save();
   if (!S.wa) { toast('الصفحة لسا ما تجهّزت', true); return; }
   if (!check(kind)) { toast('في شي ناقص', true); return; }
+  openWa(kind);
+  sent = kind;
+  draw();
+}
+function openWa(kind){
   window.open('https://wa.me/' + waNumber(S.wa) + '?text=' + encodeURIComponent(message(kind)), '_blank');
 }
+
+/* WhatsApp will never send a message by itself — the person has to press send.
+   That last tap is the whole thing, and it is exactly where somebody gets
+   distracted and is lost without either side ever knowing. So the page stops
+   here and says so plainly. */
+function sentScreen(){
+  return `
+  <div class="card" style="border-color:var(--green)">
+    <h2>✅ ضلّ خطوة وحدة</h2>
+    <div class="sub">فتحنا واتساب وكتبنالك الرسالة جاهزة.</div>
+    <div class="note warn" style="margin-top:14px">
+      <b>لازم تضغط «إرسال» بواتساب.</b><br>
+      إذا ما ضغطت، ما بيوصلنا شي وما منعرف إنك سجّلت.
+    </div>
+    <button class="go" onclick="openWa('${sent}')">افتح واتساب مرة تانية</button>
+    <button class="go ghost" onclick="sent=null; draw()">خلصت — رجّعني</button>
+  </div>`;
+}
 function go(v){ grab(); save(); view = v; draw(); }
+
+/* ── HIS LIST ──────────────────────────────────────────────────────────────
+   Every signup arrives as a WhatsApp message and nothing else, so before this
+   there was nowhere to SEE them all. WhatsApp lets you select many messages and
+   copy them at once; this reads that paste and turns it into a real list.
+
+   It reads the message shapes this very page writes, so the two can never drift
+   apart. Timestamps and sender names that WhatsApp adds in front are ignored. */
+function parseSignups(text){
+  const out = [];
+  const blocks = String(text || '').split(/(?=🛵|🏪)/g);
+  for (const b of blocks) {
+    if (!/🛵|🏪/.test(b)) continue;
+    const kind = b.indexOf('🛵') >= 0 && (b.indexOf('🏪') < 0 || b.indexOf('🛵') < b.indexOf('🏪'))
+      ? 'driver' : 'shop';
+    const f = (label) => {
+      const m = b.match(new RegExp(label + '\\s*:\\s*([^\\n]+)'));
+      return m ? m[1].trim() : '';
+    };
+    const phone = f('التلفون');
+    if (!phone) continue;                       // no number means nothing to act on
+    const row = kind === 'driver'
+      ? { kind, name: f('الاسم'), phone, area: f('الضيعة'),
+          extra: [f('عندو'), f('بيقدر يشتغل')].filter(Boolean).join(' · '), note: f('ملاحظة') }
+      : { kind, name: f('المحل'), phone, area: f('الضيعة'),
+          extra: [f('صاحبو'), f('العنوان'), f('الدوام')].filter(Boolean).join(' · '), note: f('ملاحظة') };
+    if (!row.name) continue;
+    out.push(row);
+  }
+  return out;
+}
+function addPasted(){
+  const box = $('paste');
+  if (!box) return;
+  const found = parseSignups(box.value);
+  if (!found.length) { toast('ما لقيت ولا تسجيل بالنص', true); return; }
+  S.list = S.list || [];
+  // Key on the NUMBER, not on digits() — that helper returns how MANY digits
+  // there are, so every 9-digit Lebanese number looked like the same person and
+  // two out of three signups were silently thrown away.
+  const have = new Set(S.list.map((x) => waNumber(x.phone)));
+  let added = 0;
+  for (const r of found) {
+    const key = waNumber(r.phone);
+    if (have.has(key)) continue;
+    have.add(key);
+    S.list.push(r);
+    added++;
+  }
+  save();
+  box.value = '';
+  toast(added ? ('زدنا ' + added) : 'كلّن موجودين من قبل');
+  owner();
+}
+function dropRow(i){
+  const r = (S.list || [])[i];
+  if (!r) return;
+  if (!confirm('تشيل ' + r.name + '؟')) return;
+  S.list.splice(i, 1); save(); owner();
+}
+function listRows(kind){
+  const all = S.list || [];
+  return all.map((r, i) => ({ r, i })).filter((x) => x.r.kind === kind);
+}
+function listCard(kind){
+  const rows = listRows(kind);
+  const title = kind === 'driver' ? '🛵 السائقين' : '🏪 المحلّات';
+  if (!rows.length) return '';
+  return `
+    <div class="cat" style="font-size:15px;font-weight:800;color:var(--green);margin:16px 0 8px">
+      ${title} — ${rows.length}</div>
+    ${rows.map(({ r, i }) => `
+      <div class="edit" style="background:var(--paper);border:1px solid var(--line);
+           border-radius:13px;padding:12px 13px;margin-bottom:8px">
+        <div style="display:flex;gap:9px;align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:15.5px">${h(r.name)}</div>
+            <div style="font-size:13px;color:var(--dim);margin-top:2px">${h(r.area)}${r.extra ? ' · ' + h(r.extra) : ''}</div>
+            ${r.note ? `<div style="font-size:12.5px;color:var(--dim);margin-top:3px">${h(r.note)}</div>` : ''}
+            <div class="ltr" style="font-size:14px;font-weight:700;margin-top:5px">${h(r.phone)}</div>
+          </div>
+          <button onclick="dropRow(${i})" style="background:var(--card);border:1px solid var(--line);
+            color:var(--clay);border-radius:10px;width:38px;height:38px;font-size:15px;
+            cursor:pointer;font-family:inherit">✕</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:9px">
+          <a class="go" style="margin:0;padding:11px;font-size:14px;text-decoration:none;text-align:center;flex:1"
+             href="https://wa.me/${waNumber(r.phone)}" target="_blank" rel="noopener">واتساب</a>
+          <a class="go ghost" style="margin:0;padding:11px;font-size:14px;text-decoration:none;text-align:center;flex:1"
+             href="tel:+${waNumber(r.phone)}">اتصل</a>
+        </div>
+      </div>`).join('')}`;
+}
+function exportList(){
+  const all = S.list || [];
+  if (!all.length) { toast('ما في شي بعد', true); return; }
+  const L = ['اللي سجّلوا بوصّلني', ''];
+  for (const kind of ['driver', 'shop']) {
+    const rows = all.filter((r) => r.kind === kind);
+    if (!rows.length) continue;
+    L.push((kind === 'driver' ? '🛵 السائقين — ' : '🏪 المحلّات — ') + rows.length);
+    for (const r of rows) L.push('• ' + r.name + ' · ' + r.area + ' · ' + r.phone);
+    L.push('');
+  }
+  const t = L.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(() => toast('انتسخت اللائحة ✔'), () => prompt('', t));
+  else prompt('', t);
+}
 
 /* ── the owner's own screen ───────────────────────────────────────────────── */
 function owner(){
@@ -428,7 +560,18 @@ function owner(){
   </div>
 
   <div class="card">
-    <h2>٤ · الرابط لحالو</h2>
+    <h2>٤ · اللي سجّلوا عندي — ${(S.list||[]).length}</h2>
+    <div class="sub">من واتساب: اضغط ضغطة طويلة ع الرسالة، اختار كل الرسائل يلي بدك ياهن،
+      انسخن، ولزقن هون. منقرأهن ومنعملن لائحة.</div>
+    <textarea id="paste" placeholder="لزوق رسائل الواتساب هون" style="min-height:90px"></textarea>
+    <button class="go" style="background:var(--green);color:#fff" onclick="addPasted()">زيدن ع اللائحة</button>
+    ${(S.list||[]).length ? listCard('driver') + listCard('shop')
+      + '<button class="go ghost" onclick="exportList()">انسخ اللائحة كلّها</button>'
+      : '<div class="note">لسا ما في حدا. أول ما يوصلك تسجيل ع واتساب، لزقو هون.</div>'}
+  </div>
+
+  <div class="card">
+    <h2>٥ · الرابط لحالو</h2>
     <div class="sub">إذا بدك تبعتو بدون رسالة، أو تحطّو ع الستاتوس.</div>
     <div class="note" style="word-break:break-all;color:var(--ink)">${h(link)}</div>
     <button class="go ghost" onclick="copyLink()">انسخ الرابط</button>
