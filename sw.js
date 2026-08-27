@@ -5,7 +5,7 @@
 // them is a real shop's till. So we only ever read from, and only ever delete,
 // caches beginning with our own prefix.
 const PREFIX = 'wasselni-join-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const HOME = './index.html';
 const ASSETS = ['./', HOME, './manifest.json', './icon-192.png', './icon-512.png'];
 

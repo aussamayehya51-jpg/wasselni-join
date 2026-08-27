@@ -123,7 +123,7 @@ const KEY = 'wasselni.join.v1';
    the Internet Archive copy of its own menu: THIRTEEN member villages, in the
    union own words, not mine.
 
-   كبرشمون and عين كسور are NOT members of that union — but he named كبرشمون
+   كبرشمون، عين كسور، عرمون and بعورته are NOT members of that union — but he named كبرشمون
    himself as where he is starting, and عين كسور was separately confirmed as a
    town of الشحار الغربي. A delivery service is not bound by municipal borders,
    so both are here.
@@ -131,13 +131,13 @@ const KEY = 'wasselni.join.v1';
    The box is a datalist: anything typed is still accepted, so nobody is turned
    away for living somewhere not on this list. */
 const VILLAGES = [
-  // the ones he named
+  // the ones he named as his start
   "كبرشمون", "الرمحلة", "عيناب",
-  // the rest of the union
+  // the rest of the union — اتحاد بلديات الغرب الأعلى و الشحار
   "بيصور", "سوق الغرب", "شملان", "كفرمتى", "مجدليا", "سرحمول",
   "بمكين", "كيفون", "دفون", "البساتين", "البنية",
-  // confirmed as الشحار الغربي, outside the union
-  "عين كسور"
+  // added by him 2026-08-27 — outside that union, inside his delivery area
+  "عين كسور", "عرمون", "بعورته"
 ];
 
 const SHOP_KINDS = ['مطعم', 'سناك', 'فرن', 'محمصة', 'سوبرماركت', 'حلويات',
@@ -386,26 +386,43 @@ function go(v){ grab(); save(); view = v; draw(); }
 
 /* ── the owner's own screen ───────────────────────────────────────────────── */
 function owner(){
-  const link = location.origin + location.pathname + '#n=' + encodeURIComponent(S.wa || '');
+  const link = customerLink();
+  const ready = !!S.wa;
   $('app').innerHTML = `
   <div class="hero"><h1>لصاحب الخدمة</h1>
     <div class="s">هالشاشة إلك إنت. الزباين ما بيشوفوها.</div></div>
 
   <div class="card">
-    <h2>رقم الواتساب تبعك</h2>
-    <div class="sub">لهون بيوصلوا كل السائقين والمحلّات. اكتبو بدون ٩٦١.</div>
+    <h2>١ · رقم الواتساب تبعك</h2>
+    <div class="sub">لهون بيوصلوا كل السائقين وكل المحلّات. اكتبو بدون ٩٦١.</div>
     <input id="o_wa" class="ltr" value="${h(S.wa)}" placeholder="76 441 908" inputmode="tel" dir="ltr">
-    <button class="go" style="background:var(--green);color:#fff" onclick="setWa()">خزّن</button>
+    <button class="go" style="background:var(--green);color:#fff" onclick="setWa()">خزّن الرقم</button>
   </div>
 
-  ${S.wa ? `
+  ${ready ? `
   <div class="card">
-    <h2>الرابط يلي بتبعتو</h2>
-    <div class="sub">هالرابط فيه رقمك جوّاتو. ابعتو للسائقين وللمحلّات.</div>
+    <h2>٢ · رسالة للسائقين</h2>
+    <div class="sub">الرابط جوّاتها. انسخا وابعتا لكل شب بتعرفو عندو موتور.</div>
+    <div class="note" style="color:var(--ink);white-space:pre-wrap;direction:rtl">${h(msgFor('driver'))}</div>
+    <button class="go" onclick="sendMsg('driver')">ابعتا ع الواتساب</button>
+    <button class="go ghost" onclick="copyMsg(this,'driver')">انسخ الرسالة</button>
+  </div>
+
+  <div class="card">
+    <h2>٣ · رسالة للمحلّات والمطاعم</h2>
+    <div class="sub">نفس الرابط. ابعتا لأصحاب المحلّات بمنطقتك.</div>
+    <div class="note" style="color:var(--ink);white-space:pre-wrap;direction:rtl">${h(msgFor('shop'))}</div>
+    <button class="go" onclick="sendMsg('shop')">ابعتا ع الواتساب</button>
+    <button class="go ghost" onclick="copyMsg(this,'shop')">انسخ الرسالة</button>
+  </div>
+
+  <div class="card">
+    <h2>٤ · الرابط لحالو</h2>
+    <div class="sub">إذا بدك تبعتو بدون رسالة، أو تحطّو ع الستاتوس.</div>
     <div class="note" style="word-break:break-all;color:var(--ink)">${h(link)}</div>
-    <button class="go" onclick="shareLink()">ابعتو ع الواتساب</button>
     <button class="go ghost" onclick="copyLink()">انسخ الرابط</button>
-  </div>` : ''}
+  </div>` : `
+  <div class="note warn">حطّ رقمك أول شي، وبعدها بتطلعلك الرسائل الجاهزة والرابط.</div>`}
 
   <div class="note"><b>ليش الرقم بالرابط؟</b> لأنو ما في سيرفر وما في اشتراك بيندفع.
     الصفحة بتشتغل لحالها، ببلاش، ومستحيل تفصل. وإذا غيّرت رقمك، بتاخد رابط جديد وبتبعتو.</div>
@@ -413,6 +430,45 @@ function owner(){
   <button class="go ghost" onclick="draw()">رجوع</button>
   <div class="credit"><b>OUS Software</b> — أساما رامز يحيى<br>Powered by Claude 🤖</div>`;
 }
+
+/* The two messages he sends, with his own link already inside each one. */
+function msgFor(kind){
+  const L = [], link = customerLink();
+  L.push('مرحبا 👋');
+  L.push('');
+  L.push('عم نبلّش خدمة توصيل بمنطقتنا — الشحار الغربي.');
+  L.push('');
+  if (kind === 'driver') {
+    L.push('عم ندوّر ع شباب عندن موتور ووقت فاضي. بتاخد الطلب من المحل وبتوصّلو للبيت، '
+         + 'وبتقبض ع كل توصيلة. ما في دوام ثابت — بتشتغل وقت ما بتفضى.');
+    L.push('');
+    L.push('إذا بيهمّك، عبّي هالصفحة بدقيقة ومنرجع منتصل فيك:');
+  } else {
+    L.push('إذا عندك مطعم أو سناك أو فرن أو سوبرماركت أو أي محل بيبيع شي بينتوصّل — '
+         + 'منحب نشتغل معك.');
+    L.push('');
+    L.push('ما في شي بتدفعو لتسجّل، ومنحكيك ومنشرحلك كل شي قبل ما نبلّش.');
+    L.push('');
+    L.push('عبّي هالصفحة بدقيقة:');
+  }
+  L.push('');
+  L.push(link);
+  L.push('');
+  L.push('وصّلني 🌿');
+  return L.join('\n');
+}
+function sendMsg(kind){
+  window.open('https://wa.me/?text=' + encodeURIComponent(msgFor(kind)), '_blank');
+}
+function copyMsg(btn, kind){
+  const t = msgFor(kind);
+  const done = () => { const o = btn.textContent; btn.textContent = 'انتسخت ✔';
+    setTimeout(() => { btn.textContent = o; }, 1900); };
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done));
+  else fallbackCopy(t, done);
+}
+
 function setWa(){
   const v = val('o_wa');
   if (digits(v) < 7) { toast('الرقم ناقص', true); return; }
