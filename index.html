@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1f5d4c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="وصّلني" />
+<meta name="description" content="وصّلني — سجّل معنا: سائقين ومحلّات في الشحار الغربي" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<title>وصّلني — سجّل معنا</title>
+<style>
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root{
+  --paper:#fdf8f1; --card:#ffffff; --line:#e6dccd; --ink:#2b241d; --dim:#7d7060;
+  --green:#1f5d4c; --green-soft:#e6f0ec; --clay:#c65b3c; --clay-soft:#fbeae4;
+  --gold:#a8791f; --gold-soft:#fbf2dd; --shadow:0 8px 26px rgba(60,45,25,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-t="light"]){
+    --paper:#14100c; --card:#1e1813; --line:#3a3028; --ink:#f2e9dc; --dim:#a4927c;
+    --green:#3f9a80; --green-soft:#17322a; --clay:#e07a58; --clay-soft:#32201a;
+    --gold:#d3a64a; --gold-soft:#2c2317; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+body{
+  font-family:"Tajawal","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,Arial,sans-serif;
+  background:var(--paper); color:var(--ink); min-height:100vh; padding-bottom:40px;
+}
+.wrap{ max-width:640px; margin:0 auto; padding:14px 15px; }
+
+.hero{ background:linear-gradient(160deg,var(--green),#17453a); color:#fff;
+  border-radius:22px; padding:26px 20px 22px; text-align:center; box-shadow:var(--shadow);
+  position:relative; overflow:hidden; }
+.hero img{ width:58px; height:58px; border-radius:16px; }
+.hero h1{ font-size:28px; font-weight:800; margin-top:8px; }
+.hero .s{ font-size:15px; opacity:.9; margin-top:5px; line-height:1.7; }
+.hero .area{ display:inline-block; margin-top:12px; background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 16px;
+  font-size:14px; font-weight:700; }
+
+.pick{ display:flex; gap:9px; margin:16px 0 4px; }
+.pick button{ flex:1; background:var(--card); color:var(--dim); border:1px solid var(--line);
+  border-radius:15px; padding:15px 6px; font-size:16px; font-weight:800; cursor:pointer;
+  font-family:inherit; line-height:1.5; }
+.pick button .e{ display:block; font-size:22px; margin-bottom:3px; }
+.pick button.on{ background:var(--green); color:#fff; border-color:var(--green); }
+
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:18px 17px 22px; margin-top:14px; box-shadow:var(--shadow); }
+.card h2{ font-size:19px; font-weight:800; }
+.card .sub{ font-size:14px; color:var(--dim); margin-top:4px; line-height:1.7; }
+
+label{ display:block; font-size:14px; font-weight:700; color:var(--dim); margin:16px 0 6px; }
+label .req{ color:var(--clay); }
+input,select,textarea{ width:100%; background:var(--paper); border:1px solid var(--line);
+  border-radius:13px; padding:14px; color:var(--ink); font-size:16px; font-family:inherit; }
+input:focus,select:focus,textarea:focus{ outline:2px solid var(--green); outline-offset:1px; }
+textarea{ min-height:70px; resize:vertical; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+.chips button{ background:var(--paper); border:1px solid var(--line); color:var(--dim);
+  border-radius:999px; padding:10px 15px; font-size:14.5px; font-weight:700; cursor:pointer;
+  font-family:inherit; }
+.chips button.on{ background:var(--gold); color:#fff; border-color:var(--gold); }
+
+.go{ width:100%; border:none; border-radius:15px; padding:17px; font-size:17px; font-weight:800;
+  cursor:pointer; font-family:inherit; margin-top:22px; background:#25d366; color:#06301a; }
+.go:disabled{ opacity:.45; cursor:not-allowed; }
+.ghost{ background:transparent; color:var(--dim); border:1px solid var(--line); margin-top:10px; }
+
+.note{ background:var(--gold-soft); border:1px solid var(--line); border-right:3px solid var(--gold);
+  border-radius:12px; padding:13px 15px; font-size:14px; color:var(--dim); line-height:1.8; margin-top:15px; }
+.note.warn{ background:var(--clay-soft); border-right-color:var(--clay); color:var(--clay); }
+.note b{ color:var(--ink); }
+
+.err{ color:var(--clay); font-size:13.5px; font-weight:700; margin-top:6px; display:none; }
+.err.on{ display:block; }
+
+.tools{ display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+.tools button{ background:var(--card); color:var(--dim); border:1px solid var(--line);
+  border-radius:999px; padding:12px 20px; font-size:13.5px; font-weight:700; cursor:pointer;
+  font-family:inherit; min-height:44px; }
+.credit{ text-align:center; color:var(--dim); font-size:12.5px; line-height:1.9;
+  margin:26px 6px 8px; padding-top:16px; border-top:1px solid var(--line); }
+.credit b{ color:var(--ink); }
+.ltr{ direction:ltr; unicode-bidi:isolate; display:inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════════
+   وصّلني — JOIN FORMS
+   OUS Software — أساما رامز يحيى · Powered by Claude
+
+   Why this exists separately from the app's own /join/ screen:
+   the app lives on his computer, so its join link only works while his server
+   is running and reachable. This page lives on the internet, works with no
+   server at all, and costs nothing — so he can build his team of drivers and
+   shops NOW, weeks before the platform is switched on.
+
+   A filled form does not go into a database. It becomes a tidy WhatsApp
+   message that HE receives, exactly the way every other OUS app sends. He
+   keeps them, and enters them properly the day the platform opens.
+
+   HIS NUMBER TRAVELS IN THE LINK (#n=…), like Aroma's menu. Nothing is
+   guessed and nothing is hard-coded, so the wrong number can never be baked
+   into a page that strangers open.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const KEY = 'wasselni.join.v1';
+
+/* ── THE VILLAGES ────────────────────────────────────────────────────────────
+   ⚠️ Kabrshmoun, Remhala and Ainab are HIS OWN words. Ain Ksour is the only
+   other one the web confirmed as part of الشحار الغربي.
+
+   I did NOT invent the rest. He lives there and knows the area; the moment he
+   sends the full list, it replaces this line and nothing else changes. Until
+   then the box also accepts anything typed, so nobody is ever turned away for
+   living in a village that is not on my list. */
+const VILLAGES = ['كبرشمون', 'الرمحلة', 'عيناب', 'عين كسور'];
+
+const SHOP_KINDS = ['مطعم', 'سناك', 'فرن', 'محمصة', 'سوبرماركت', 'حلويات',
+                    'قهوة', 'صيدلية', 'خضار وفواكه', 'ملحمة', 'غير هيك'];
+const RIDES = ['موتور', 'سيارة', 'ما عندي بعد'];
+const TIMES = ['الصبح', 'بعد الضهر', 'المسا', 'كل الوقت'];
+
+let S, view = 'driver';
+
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch(e){ S = {}; }
+  const n = (location.hash || '').replace(/^#n=/, '');
+  if (n && n !== location.hash) {
+    S.wa = decodeURIComponent(n);
+    save();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  S.d = S.d || {}; S.s = S.s || {};
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* Lebanese numbers arrive every way there is. 00 first, or 00961 keeps its
+   961 hidden behind the zeros and comes back with the country code twice. */
+function waNumber(raw){
+  let d = String(raw||'').replace(/\D/g,'');
+  if (!d) return '';
+  d = d.replace(/^0+(?=961)/, '');
+  if (d.startsWith('961')) return d;
+  return '961' + d.replace(/^0+/,'');
+}
+const h = (s) => String(s==null?'':s).replace(/[&<>"']/g,
+  (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const $ = (id) => document.getElementById(id);
+function toast(msg, bad){
+  const d = document.createElement('div');
+  d.textContent = msg;
+  d.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;'
+    + 'background:var(--card);color:var(--ink);border:1px solid ' + (bad?'var(--clay)':'var(--green)')
+    + ';border-radius:14px;padding:13px 20px;font-weight:700;font-size:14.5px;'
+    + 'box-shadow:var(--shadow);max-width:90vw;text-align:center';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2800);
+}
+
+/* ── screens ──────────────────────────────────────────────────────────────── */
+function villageField(id, val, ask){
+  return `
+    <label>${ask} <span class="req">*</span></label>
+    <input id="${id}" list="vlist" value="${h(val||'')}" placeholder="اكتب اسم الضيعة"
+           autocomplete="address-level2">
+    <datalist id="vlist">${VILLAGES.map((v)=>`<option value="${h(v)}">`).join('')}</datalist>
+    <div class="err" id="${id}_e">لازم تكتب الضيعة</div>`;
+}
+function chipRow(name, opts, chosen){
+  return `<div class="chips" id="${name}">${opts.map((o) =>
+    `<button type="button" class="${chosen===o?'on':''}" onclick="pickChip('${name}','${h(o)}')">${h(o)}</button>`
+  ).join('')}</div>`;
+}
+function pickChip(name, val){
+  grab();
+  if (name === 'ride') S.d.ride = val;
+  else if (name === 'time') S.d.time = val;
+  else if (name === 'kind') S.s.kind = val;
+  save(); draw();
+}
+
+function draw(){
+  const ready = !!S.wa;
+  let out = `
+  <div class="hero">
+    <img src="icon-192.png" alt="">
+    <h1>وصّلني</h1>
+    <div class="s">عم نبلّش خدمة توصيل بمنطقتنا —<br>وعم نجمّع الفريق من هلق.</div>
+    <div class="area">الشحار الغربي</div>
+  </div>
+
+  <div class="pick">
+    <button class="${view==='driver'?'on':''}" onclick="go('driver')">
+      <span class="e">🛵</span>أنا سائق</button>
+    <button class="${view==='shop'?'on':''}" onclick="go('shop')">
+      <span class="e">🏪</span>عندي محل</button>
+  </div>`;
+
+  out += view === 'driver' ? driverForm() : shopForm();
+
+  if (!ready) out += `
+    <div class="note warn"><b>هالصفحة لسا ما تجهّزت.</b>
+      صاحبها لازم يحط رقم الواتساب تبعو مرة وحدة، لهيك زرّ الإرسال مطفي.
+      ما منتظاهر إنو منبعت شي ما فينا نبعتو.</div>`;
+
+  out += `
+  <div class="tools">
+    <button onclick="owner()">⚙︎ لصاحب الخدمة</button>
+  </div>
+  <div class="credit">
+    <b>OUS Software</b> — أساما رامز يحيى<br>Powered by Claude 🤖
+  </div>`;
+  $('app').innerHTML = out;
+}
+
+function driverForm(){
+  const d = S.d;
+  return `
+  <div class="card">
+    <h2>سجّل كسائق 🛵</h2>
+    <div class="sub">دقيقة وحدة. بتوصلنا معلوماتك ع الواتساب، ومنرجع منتصل فيك لمّا نبلّش.</div>
+
+    <label>اسمك <span class="req">*</span></label>
+    <input id="d_name" value="${h(d.name)}" placeholder="مثلاً: علي حمد" autocomplete="name">
+    <div class="err" id="d_name_e">لازم تكتب اسمك</div>
+
+    <label>رقم تلفونك <span class="req">*</span></label>
+    <input id="d_phone" class="ltr" value="${h(d.phone)}" placeholder="76 441 908"
+           inputmode="tel" dir="ltr" autocomplete="tel">
+    <div class="err" id="d_phone_e">الرقم ناقص — لازم ٧ أرقام ع الأقل</div>
+
+    ${villageField('d_area', d.area, 'وين ساكن؟')}
+
+    <label>شو عندك؟</label>
+    ${chipRow('ride', RIDES, d.ride)}
+
+    <label>إيمتى بتقدر تشتغل؟</label>
+    ${chipRow('time', TIMES, d.time)}
+
+    <label>شي بتحب تقولنا ياه؟</label>
+    <textarea id="d_note" placeholder="اختياري">${h(d.note)}</textarea>
+
+    <button class="go" ${S.wa?'':'disabled'} onclick="send('driver')">ابعت ع الواتساب</button>
+  </div>
+
+  <div class="note">
+    <b>شو بيصير بعدين؟</b> بيوصل طلبك ع واتساب صاحب الخدمة. بيحكيك بنفسو، وبيشرحلك كل شي
+    قبل ما تبلّش. <b>ما في شي بينحط ع الإنترنت، وما في حساب بدك تفتحو.</b>
+  </div>`;
+}
+
+function shopForm(){
+  const s = S.s;
+  return `
+  <div class="card">
+    <h2>سجّل محلّك 🏪</h2>
+    <div class="sub">مطعم، سناك، فرن، سوبرماركت، صيدلية — أي محل بيبيع شي بينتوصّل.</div>
+
+    <label>اسم المحل <span class="req">*</span></label>
+    <input id="s_name" value="${h(s.name)}" placeholder="مثلاً: سناك الأرزة">
+    <div class="err" id="s_name_e">لازم تكتب اسم المحل</div>
+
+    <label>شو نوعو؟</label>
+    ${chipRow('kind', SHOP_KINDS, s.kind)}
+
+    <label>اسم صاحب المحل <span class="req">*</span></label>
+    <input id="s_owner" value="${h(s.owner)}" placeholder="مين منسأل عنو؟" autocomplete="name">
+    <div class="err" id="s_owner_e">لازم تكتب الاسم</div>
+
+    <label>رقم التلفون <span class="req">*</span></label>
+    <input id="s_phone" class="ltr" value="${h(s.phone)}" placeholder="03 123 456"
+           inputmode="tel" dir="ltr" autocomplete="tel">
+    <div class="err" id="s_phone_e">الرقم ناقص — لازم ٧ أرقام ع الأقل</div>
+
+    ${villageField('s_area', s.area, 'بأي ضيعة المحل؟')}
+
+    <label>وين بالظبط؟</label>
+    <input id="s_where" value="${h(s.where)}" placeholder="مثلاً: فوق صيدلية الشفاء">
+
+    <label>أوقات الدوام</label>
+    <input id="s_hours" value="${h(s.hours)}" placeholder="مثلاً: ٨ الصبح — ١١ الليل">
+
+    <label>شي بتحب تقولنا ياه؟</label>
+    <textarea id="s_note" placeholder="اختياري">${h(s.note)}</textarea>
+
+    <button class="go" ${S.wa?'':'disabled'} onclick="send('shop')">ابعت ع الواتساب</button>
+  </div>
+
+  <div class="note">
+    <b>ما في عمولة هلق، وما في شي بتدفعو لتسجّل.</b> منحكيك ومنشرحلك كل شي قبل ما نبلّش —
+    وإنت بتقرّر. <b>ما في شي بينحط ع الإنترنت.</b>
+  </div>`;
+}
+
+/* ── reading the form ─────────────────────────────────────────────────────── */
+function val(id){ const e = $(id); return e ? e.value.trim() : ''; }
+function grab(){
+  if ($('d_name')) {
+    S.d.name = val('d_name'); S.d.phone = val('d_phone');
+    S.d.area = val('d_area'); S.d.note = val('d_note');
+  }
+  if ($('s_name')) {
+    S.s.name = val('s_name'); S.s.owner = val('s_owner'); S.s.phone = val('s_phone');
+    S.s.area = val('s_area'); S.s.where = val('s_where');
+    S.s.hours = val('s_hours'); S.s.note = val('s_note');
+  }
+}
+function bad(id, on){ const e = $(id + '_e'); if (e) e.classList.toggle('on', !!on); return !!on; }
+const digits = (v) => String(v||'').replace(/\D/g,'').length;
+
+function check(kind){
+  let wrong = false;
+  if (kind === 'driver') {
+    wrong = bad('d_name', !S.d.name) || wrong;
+    wrong = bad('d_phone', digits(S.d.phone) < 7) || wrong;
+    wrong = bad('d_area', !S.d.area) || wrong;
+  } else {
+    wrong = bad('s_name', !S.s.name) || wrong;
+    wrong = bad('s_owner', !S.s.owner) || wrong;
+    wrong = bad('s_phone', digits(S.s.phone) < 7) || wrong;
+    wrong = bad('s_area', !S.s.area) || wrong;
+  }
+  return !wrong;
+}
+
+/* The message he receives. Laid out so he can read it on a phone at a glance
+   and copy the number straight out of it. */
+function message(kind){
+  const L = [], d = S.d, s = S.s;
+  if (kind === 'driver') {
+    L.push('🛵 سائق جديد — وصّلني');
+    L.push('');
+    L.push('الاسم: ' + d.name);
+    L.push('التلفون: ' + d.phone);
+    L.push('الضيعة: ' + d.area);
+    if (d.ride) L.push('عندو: ' + d.ride);
+    if (d.time) L.push('بيقدر يشتغل: ' + d.time);
+    if (d.note) L.push('ملاحظة: ' + d.note);
+  } else {
+    L.push('🏪 محل جديد — وصّلني');
+    L.push('');
+    L.push('المحل: ' + s.name + (s.kind ? ' (' + s.kind + ')' : ''));
+    L.push('صاحبو: ' + s.owner);
+    L.push('التلفون: ' + s.phone);
+    L.push('الضيعة: ' + s.area);
+    if (s.where) L.push('العنوان: ' + s.where);
+    if (s.hours) L.push('الدوام: ' + s.hours);
+    if (s.note) L.push('ملاحظة: ' + s.note);
+  }
+  return L.join('\n');
+}
+
+function send(kind){
+  grab(); save();
+  if (!S.wa) { toast('الصفحة لسا ما تجهّزت', true); return; }
+  if (!check(kind)) { toast('في شي ناقص', true); return; }
+  window.open('https://wa.me/' + waNumber(S.wa) + '?text=' + encodeURIComponent(message(kind)), '_blank');
+}
+function go(v){ grab(); save(); view = v; draw(); }
+
+/* ── the owner's own screen ───────────────────────────────────────────────── */
+function owner(){
+  const link = location.origin + location.pathname + '#n=' + encodeURIComponent(S.wa || '');
+  $('app').innerHTML = `
+  <div class="hero"><h1>لصاحب الخدمة</h1>
+    <div class="s">هالشاشة إلك إنت. الزباين ما بيشوفوها.</div></div>
+
+  <div class="card">
+    <h2>رقم الواتساب تبعك</h2>
+    <div class="sub">لهون بيوصلوا كل السائقين والمحلّات. اكتبو بدون ٩٦١.</div>
+    <input id="o_wa" class="ltr" value="${h(S.wa)}" placeholder="76 441 908" inputmode="tel" dir="ltr">
+    <button class="go" style="background:var(--green);color:#fff" onclick="setWa()">خزّن</button>
+  </div>
+
+  ${S.wa ? `
+  <div class="card">
+    <h2>الرابط يلي بتبعتو</h2>
+    <div class="sub">هالرابط فيه رقمك جوّاتو. ابعتو للسائقين وللمحلّات.</div>
+    <div class="note" style="word-break:break-all;color:var(--ink)">${h(link)}</div>
+    <button class="go" onclick="shareLink()">ابعتو ع الواتساب</button>
+    <button class="go ghost" onclick="copyLink()">انسخ الرابط</button>
+  </div>` : ''}
+
+  <div class="note"><b>ليش الرقم بالرابط؟</b> لأنو ما في سيرفر وما في اشتراك بيندفع.
+    الصفحة بتشتغل لحالها، ببلاش، ومستحيل تفصل. وإذا غيّرت رقمك، بتاخد رابط جديد وبتبعتو.</div>
+
+  <button class="go ghost" onclick="draw()">رجوع</button>
+  <div class="credit"><b>OUS Software</b> — أساما رامز يحيى<br>Powered by Claude 🤖</div>`;
+}
+function setWa(){
+  const v = val('o_wa');
+  if (digits(v) < 7) { toast('الرقم ناقص', true); return; }
+  S.wa = v; save(); toast('انحفظ ✔'); owner();
+}
+function customerLink(){
+  return location.origin + location.pathname + '#n=' + encodeURIComponent(S.wa || '');
+}
+function copyLink(){
+  const s = customerLink(), done = () => toast('انتسخ ✔');
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(s).then(done, () => fallbackCopy(s, done));
+  else fallbackCopy(s, done);
+}
+function fallbackCopy(s, done){
+  const a = document.createElement('textarea');
+  a.value = s; a.style.cssText = 'position:fixed;left:-9999px';
+  document.body.appendChild(a); a.select();
+  try { document.execCommand('copy'); done(); } catch(e){ prompt('', s); }
+  a.remove();
+}
+function shareLink(){
+  const msg = 'مرحبا 👋\nعم نجمّع سائقين ومحلّات لخدمة توصيل جديدة بالشحار الغربي.\n\n'
+    + 'إذا بيهمّك، عبّي هالصفحة بدقيقة:\n\n' + customerLink() + '\n\nوصّلني 🌿';
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+load();
+draw();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+if (typeof window !== 'undefined') {
+  window.WJ = { waNumber, message, check, get S(){ return S; }, set S(v){ S = v; },
+                get view(){ return view; }, set view(v){ view = v; }, draw, grab };
+}
+</script>
+</body>
+</html>
