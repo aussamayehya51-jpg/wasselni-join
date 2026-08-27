@@ -117,15 +117,28 @@ textarea{ min-height:70px; resize:vertical; }
 
 const KEY = 'wasselni.join.v1';
 
-/* ── THE VILLAGES ────────────────────────────────────────────────────────────
-   ⚠️ Kabrshmoun, Remhala and Ainab are HIS OWN words. Ain Ksour is the only
-   other one the web confirmed as part of الشحار الغربي.
+/* ── THE VILLAGES OF الشحار الغربي ──────────────────────────────────────────
+   Taken from the union own site — اتحاد بلديات الغرب الأعلى و الشحار
+   (uomgac.org). Its live site redirects to itself in a loop, so this came from
+   the Internet Archive copy of its own menu: THIRTEEN member villages, in the
+   union own words, not mine.
 
-   I did NOT invent the rest. He lives there and knows the area; the moment he
-   sends the full list, it replaces this line and nothing else changes. Until
-   then the box also accepts anything typed, so nobody is ever turned away for
-   living in a village that is not on my list. */
-const VILLAGES = ['كبرشمون', 'الرمحلة', 'عيناب', 'عين كسور'];
+   كبرشمون and عين كسور are NOT members of that union — but he named كبرشمون
+   himself as where he is starting, and عين كسور was separately confirmed as a
+   town of الشحار الغربي. A delivery service is not bound by municipal borders,
+   so both are here.
+
+   The box is a datalist: anything typed is still accepted, so nobody is turned
+   away for living somewhere not on this list. */
+const VILLAGES = [
+  // the ones he named
+  "كبرشمون", "الرمحلة", "عيناب",
+  // the rest of the union
+  "بيصور", "سوق الغرب", "شملان", "كفرمتى", "مجدليا", "سرحمول",
+  "بمكين", "كيفون", "دفون", "البساتين", "البنية",
+  // confirmed as الشحار الغربي, outside the union
+  "عين كسور"
+];
 
 const SHOP_KINDS = ['مطعم', 'سناك', 'فرن', 'محمصة', 'سوبرماركت', 'حلويات',
                     'قهوة', 'صيدلية', 'خضار وفواكه', 'ملحمة', 'غير هيك'];
